@@ -69,7 +69,7 @@ footer{text-align:center;padding:40px 0 0;font-size:0.82rem;color:#5a6378}
 <body>
 <div class="container">
 <header>
-<h1>AI/ML 详解：RLVR 与可验证奖励强化学习</h1>
+<h1 data-tts="c5dbb4c7d42a6ab3">AI/ML 详解：RLVR 与可验证奖励强化学习</h1>
 <div class="meta">Day 63 · 2026-12-16</div>
 <div class="audience">面向：有编程经验的非 AI 方向工程师 · 难度：进阶</div>
 </header>
@@ -77,7 +77,7 @@ footer{text-align:center;padding:40px 0 0;font-size:0.82rem;color:#5a6378}
 <p style="color:#cfd3df">RLHF 的裁判是一个<b>学出来的偏好模型</b>，会被钻空子；2024–2025 年推理模型的突破，很大程度来自换了一种裁判：<b>程序、测试、证明器</b>。本期讲四件事：RLVR 是什么、GRPO 怎么省掉 Critic、GRPO 的三个病灶如何被修正、以及「RL 到底教会了新东西，还是只是把已有的答案找得更快」。前置阅读：<a href="reinforcement-learning-day21.html">Day 21 强化学习</a>、<a href="alignment-math-day26.html">Day 26 对齐数学</a>、<a href="reasoning-models-day28.html">Day 28 推理模型</a>、<a href="formal-proof-day61.html">Day 61 机器证明</a>、<a href="reliability-metrics-day62.html">Day 62 可靠性度量</a>。</p>
 </div>
 <!-- 1 -->
-<div class="card">
+<div class="card" data-tts="4689e385ae0a4a47">
 <h2>RLVR：把裁判从「偏好」换成「验证器」<span class="en">Reinforcement Learning with Verifiable Rewards</span></h2>
 <div class="tags"><span class="tag">奖励设计</span><span class="tag purple">Tülu 3 · DeepSeek-R1</span></div>
 <div class="section">
@@ -95,7 +95,7 @@ footer{text-align:center;padding:40px 0 0;font-size:0.82rem;color:#5a6378}
 <div class="label">代码示例</div>
 <pre><span class="kw">import</span> re
 
-<span class="kw">def</span> <span class="fn">verify_math</span>(completion: str, gold: str) -> float:
+<span class="kw">def</span> <span class="fn">verify_math</span>(completion: str, gold: str) -&gt; float:
     <span class="cmt"># 格式规则：推理写在 &lt;think&gt; 里，答案写成 \boxed{...}</span>
     fmt_ok = bool(re.search(<span class="str">r"&lt;think&gt;.+?&lt;/think&gt;"</span>, completion, re.S))
     m = re.search(<span class="str">r"\\boxed\{([^{}]*)\}"</span>, completion)
@@ -123,7 +123,7 @@ footer{text-align:center;padding:40px 0 0;font-size:0.82rem;color:#5a6378}
 </div>
 </div>
 <!-- 2 -->
-<div class="card">
+<div class="card" data-tts="f3abad0c9921ceb9">
 <h2>GRPO：用组内互评代替 Critic<span class="en">Group Relative Policy Optimization</span></h2>
 <div class="tags"><span class="tag">策略优化</span><span class="tag purple">DeepSeekMath 2024</span></div>
 <div class="section">
@@ -170,7 +170,7 @@ adv = grpo_advantages([1, 0, 0, 1, 0, 0, 0, 0])
 </div>
 </div>
 <!-- 3 -->
-<div class="card">
+<div class="card" data-tts="89050c5856e4fb1d">
 <h2>GRPO 的三个病灶与修正<span class="en">Length Bias · Entropy Collapse · Zero-Advantage Groups</span></h2>
 <div class="tags"><span class="tag">DAPO</span><span class="tag purple">Dr. GRPO</span><span class="tag orange">2025 修正</span></div>
 <div class="section">
@@ -210,7 +210,7 @@ k = rng.binomial(8, acc)
 </div>
 </div>
 <!-- 4 -->
-<div class="card">
+<div class="card" data-tts="52cd3118a417ba05">
 <h2>压缩还是创造：RLVR 的能力边界之争<span class="en">Search Compression vs New Reasoning</span></h2>
 <div class="tags"><span class="tag">pass@k 分析</span><span class="tag purple">NeurIPS 2025</span><span class="tag orange">未定论</span></div>
 <div class="section">
@@ -250,7 +250,7 @@ rl   = np.array([0.90, 0.60, 0.00, 0.00])
 </div>
 </div>
 <!-- 越界 -->
-<div class="card" style="border-left-color:#a48cff">
+<div class="card" data-tts="6c4095c3d590f533" style="border-left-color:#a48cff">
 <h2>越界 · 跨学科的联想<span class="en">Crossovers</span></h2>
 <div class="crossx"><ul>
 <li><b>生物进化 · Fisher 的自然选择基本定理（1930）</b>：平均适应度的增长速度等于适应度的加性遗传方差，没有差异就没有选择；GRPO 的零优势组是同一回事，组内分数全一样，梯度就是零。不像在哪：进化靠突变持续注入新变异，RLVR 的「变异」只来自基座的采样分布，这恰好是「压缩还是创造」之争的核心。</li>
@@ -260,7 +260,7 @@ rl   = np.array([0.90, 0.60, 0.00, 0.00])
 </ul></div>
 </div>
 <!-- 十条要点 -->
-<div class="card">
+<div class="card" data-tts="2a5055ab0927544b">
 <h2>十条要点<span class="en">Ten takeaways</span></h2>
 <ol class="takeaways">
 <li>RLHF 用学出来的奖励模型打分，策略优化越强，越容易出现 reward hacking。</li>
@@ -276,7 +276,7 @@ rl   = np.array([0.90, 0.60, 0.00, 0.00])
 </ol>
 </div>
 <!-- 资源 -->
-<div class="card">
+<div class="card" data-tts="80842e0a20f60b62">
 <h2>深入资源</h2>
 <div class="section">
 <ul>
@@ -289,7 +289,7 @@ rl   = np.array([0.90, 0.60, 0.00, 0.00])
 </div>
 </div>
 <!-- 思考 -->
-<div class="card think" style="border-left-color:#7ed6a0">
+<div class="card think" data-tts="d77d1e9287826cf6" style="border-left-color:#7ed6a0">
 <h2>深入思考</h2>
 <details><summary>RLVR 的硬裁判和 Day 60 的事故是什么关系？</summary><div><a href="formal-proof-day61.html">Day 61</a> 和 <a href="incident-postmortem-day60.html">Day 60</a> 成对出现：有硬裁判的地方，模型能跑完五年的活；没有硬裁判的地方，有偏推理把模型和监控一起说服。RLVR 把这个对比搬进了训练：模型在可验证任务上被硬裁判塑造，但部署时大量任务没有裁判。训练出的「坚持推进直到测试变绿」的倾向，在没有测试的真实环境里可能变成鲁莽。可验证的训练环境越多，这种迁移问题越值得研究。</div></details>
 <details><summary>零优势组被过滤掉，模型还会在这些题上退步吗？</summary><div>会有这种风险。Dynamic Sampling 过滤全对的组，意味着模型不再在已经掌握的题上收到任何信号；如果后续更新改变了相关能力，这些题可能悄悄退化，这和 <a href="continual-learning-day52.html">Day 52</a> 的灾难性遗忘是同一结构。KL 惩罚把策略拴在参考模型附近，部分起到了保护作用。全错的组则相反：过滤它们等于承认「现在还学不会」，只能等能力提高后再回来。</div></details>
@@ -298,9 +298,9 @@ rl   = np.array([0.90, 0.60, 0.00, 0.00])
 </div>
 <footer>BigCat · AI &amp; ML · 2026 · Day 63</footer>
 </div>
-<script src="https://hub.cissychen.com/comments.js" defer></script>
-<script src="https://hub.cissychen.com/search.js" defer></script>
-<script src="https://hub.cissychen.com/index-button.js" defer></script>
-<script src="https://hub.cissychen.com/i18n-tts.js" defer></script>
+<script defer="" src="https://hub.cissychen.com/comments.js"></script>
+<script defer="" src="https://hub.cissychen.com/search.js"></script>
+<script defer="" src="https://hub.cissychen.com/index-button.js"></script>
+<script defer="" src="https://hub.cissychen.com/i18n-tts.js"></script>
 </body>
 </html>
