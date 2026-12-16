@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI/ML Deep Dive: RLVR and Reinforcement Learning with Verifiable Rewards — Day 63</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"SF Pro Display","Noto Sans SC","Segoe UI",Roboto,sans-serif;background:#0a0e1a;color:#e4e6eb;line-height:1.75}
+.container{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+header{text-align:center;padding:48px 0 32px;border-bottom:1px solid #1f2740;margin-bottom:36px}
+header h1{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#00d4ff 0%,#7b61ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.5px}
+header .meta{margin-top:10px;font-size:0.92rem;color:#8b92a8;font-family:"SF Mono",Menlo,monospace}
+header .audience{margin-top:8px;font-size:0.85rem;color:#7b61ff}
+.card{background:#141a2e;border-radius:14px;padding:28px;margin-bottom:24px;border-left:3px solid #00d4ff;box-shadow:0 2px 14px rgba(0,212,255,0.06)}
+.card h2{font-size:1.35rem;color:#e4e6eb;margin-bottom:6px}
+.card .en{color:#8b92a8;font-weight:400;font-size:1rem;margin-left:6px;font-family:"SF Mono",Menlo,monospace}
+.tags{margin:10px 0 18px}
+.tag{display:inline-block;background:rgba(0,212,255,0.12);color:#00d4ff;font-size:0.72rem;padding:3px 10px;border-radius:10px;margin-right:6px;font-family:"SF Mono",Menlo,monospace;letter-spacing:0.5px}
+.tag.purple{background:rgba(123,97,255,0.14);color:#a48cff}
+.tag.orange{background:rgba(255,180,80,0.14);color:#ffb450}
+.section{margin-top:16px}
+.section .label{display:inline-block;font-size:0.78rem;color:#00d4ff;font-weight:700;letter-spacing:0.5px;margin-bottom:6px;font-family:"SF Mono",Menlo,monospace}
+.section p{color:#cfd3df;font-size:0.96rem}
+.section ul{margin-left:18px;color:#cfd3df;font-size:0.95rem}
+pre{background:#0a0e1a;border:1px solid #1f2740;border-radius:8px;padding:16px;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:0.85rem;color:#cfd3df;line-height:1.6;margin-top:8px}
+pre .kw{color:#7b61ff}
+pre .str{color:#7ed6a0}
+pre .cmt{color:#5a6378;font-style:italic}
+pre .fn{color:#00d4ff}
+.tip{background:rgba(255,180,80,0.08);border-left:2px solid #ffb450;padding:12px 14px;border-radius:6px;color:#e4d4b8;font-size:0.92rem}
+.exercise{background:rgba(126,214,160,0.07);border-left:2px solid #7ed6a0;padding:12px 14px;border-radius:6px;color:#cfdcd0;font-size:0.92rem}
+.takeaway{background:rgba(0,212,255,0.06);border-left:2px solid #00d4ff;padding:12px 14px;border-radius:6px;color:#cfe9f5;font-size:0.92rem}
+.think details{background:rgba(126,214,160,0.06);border-left:2px solid #7ed6a0;border-radius:6px;margin-bottom:8px;overflow:hidden;transition:background 0.15s}
+.think details[open]{background:rgba(126,214,160,0.1)}
+.think details summary{cursor:pointer;padding:11px 14px;color:#cfdcd0;font-size:0.92rem;font-weight:600;list-style:none;user-select:none;transition:color 0.15s,background 0.15s}
+.think details summary::-webkit-details-marker{display:none}
+.think details summary::before{content:"▸";color:#7ed6a0;display:inline-block;margin-right:8px;transition:transform 0.15s;font-size:0.8rem}
+.think details[open] summary::before{transform:rotate(90deg)}
+.think details summary:hover{color:#fff;background:rgba(126,214,160,0.08)}
+.think details > div{padding:12px 16px 14px 30px;background:rgba(10,14,26,0.55);color:#cfd3df;font-size:0.9rem;line-height:1.75;border-top:1px solid rgba(126,214,160,0.15)}
+.diagram{background:#0a0e1a;border:1px solid #1f2740;border-radius:8px;padding:18px;margin-top:8px;overflow-x:auto;font-family:"SF Mono",Menlo,monospace;font-size:0.82rem;color:#cfd3df;line-height:1.7}
+.diagram .box{display:inline-block;border:1px solid #00d4ff;border-radius:6px;padding:4px 10px;margin:3px;color:#00d4ff}
+.diagram .box.p{border-color:#7b61ff;color:#a48cff}
+.diagram .box.g{border-color:#7ed6a0;color:#7ed6a0}
+.diagram .box.r{border-color:#ff6b6b;color:#ff8e8e}
+.diagram .box.o{border-color:#ffb450;color:#ffb450}
+.diagram .arrow{color:#5a6378;margin:0 4px}
+.bar{display:inline-block;background:linear-gradient(180deg,#00d4ff,#7b61ff);border-radius:3px;vertical-align:bottom;margin:0 2px}
+a{color:#00d4ff;text-decoration:none}
+a:hover{color:#7b61ff;text-decoration:underline}
+footer{text-align:center;padding:40px 0 0;font-size:0.82rem;color:#5a6378}
+.crossx ul{list-style:none;margin:6px 0 0;padding:0}
+.crossx li{margin:12px 0;padding-left:14px;border-left:2px solid rgba(123,97,255,0.45);color:#cfd3df;font-size:0.95rem}
+.crossx b{color:#a48cff}
+.takeaways{counter-reset:tk;list-style:none;margin:6px 0 0;padding:0;border:1px solid rgba(0,212,255,0.28);border-radius:12px;background:rgba(0,212,255,0.04)}
+.takeaways li{counter-increment:tk;position:relative;margin:0;padding:11px 18px 11px 52px;border-top:1px solid rgba(0,212,255,0.12);font-size:0.93rem;line-height:1.75;color:#cfd3df}
+.takeaways li:first-child{border-top:none}
+.takeaways li::before{content:counter(tk,decimal-leading-zero);position:absolute;left:18px;top:12px;font-family:"SF Mono",Menlo,monospace;font-size:0.78rem;color:#00d4ff}
+@media(max-width:600px){
+  header h1{font-size:1.5rem}
+  .card{padding:20px}
+  .card h2{font-size:1.15rem}
+  pre{font-size:0.78rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>AI/ML Deep Dive: RLVR and Verifiable-Reward RL</h1>
+<div class="meta">Day 63 · 2026-12-16</div>
+<div class="audience">For: experienced engineers outside AI · Level: Intermediate–Advanced</div>
+</header>
+<div class="cross-ref" style="margin: 24px auto; max-width: 760px; padding: 14px 18px; border-left: 3px solid #7b61ff; background: rgba(123,97,255,0.10); border-radius: 4px; font-size: 0.92rem;">
+<p style="color:#cfd3df">The judge in RLHF is a <b>learned preference model</b>, and it can be gamed. Much of the 2024–2025 reasoning-model breakthrough came from swapping in a different judge: <b>programs, tests and proof checkers</b>. This issue covers four things: what RLVR is, how GRPO drops the critic, how GRPO's three pathologies were fixed, and whether RL teaches anything new or just finds existing answers faster. Prerequisites: <a href="reinforcement-learning-day21.en.html">Day 21 Reinforcement Learning</a>, <a href="alignment-math-day26.en.html">Day 26 Alignment Math</a>, <a href="reasoning-models-day28.en.html">Day 28 Reasoning Models</a>, <a href="formal-proof-day61.en.html">Day 61 Machine Proof</a>, <a href="reliability-metrics-day62.en.html">Day 62 Reliability Metrics</a>.</p>
+</div>
+<!-- 1 -->
+<div class="card">
+<h2>RLVR: Replacing "Preference" with a "Verifier"<span class="en">Reinforcement Learning with Verifiable Rewards</span></h2>
+<div class="tags"><span class="tag">Reward design</span><span class="tag purple">Tülu 3 · DeepSeek-R1</span></div>
+<div class="section">
+<div class="label">One-line analogy</div>
+<p>RLHF is like <b>scoring by human code review</b>: reviewers have taste and blind spots, and authors eventually learn to please the reviewer. RLVR is like a <b>CI pipeline</b>: tests pass and it's green, fail and it's red, no negotiation.</p>
+</div>
+<div class="section">
+<div class="label">What problem it solves + how it works</div>
+<p><a href="alignment-math-day26.en.html">Day 26</a> covered RLHF: train a <b>reward model</b> (a neural network that scores answers) on human preferences, then use RL to push the policy toward high scores. The catch is that the reward model is only an approximation. The harder the policy optimizes, the more likely it finds answers the reward model loves but humans don't. That is <b>reward hacking</b>.</p>
+<p style="margin-top:8px"><b>RLVR (Reinforcement Learning with Verifiable Rewards)</b> says: for tasks whose answers a program can check, <b>drop the reward model entirely</b>. The reward comes straight from a deterministic checker: compare the final answer on math, run unit tests on code, check programmable constraints like "exactly three paragraphs" on instructions. Allen AI's <b>Tülu 3</b> (arXiv:2411.15124, 2024) named this approach RLVR and used it as the final training stage after SFT and DPO.</p>
+<p style="margin-top:8px">What made it famous was <b>DeepSeek-R1</b> (arXiv:2501.12948, 2025). Its R1-Zero variant ran RL directly on the base model with only two rule-based rewards: <b>answer accuracy</b> and <b>format</b> (reasoning inside designated tags). The paper says explicitly that it avoids neural reward models because they are prone to reward hacking in large-scale RL. During training the model spontaneously wrote longer and longer reasoning and began re-checking its own work, which the authors called an "aha moment". Follow-up work (Liu et al., arXiv:2503.20783) found, however, that <b>base models already show this kind of self-reflection</b>; RL mostly amplified it.</p>
+<p style="margin-top:8px">The key point is that <b>the nature of the reward changed</b>. RLHF rewards are continuous and can be flattered; RLVR rewards are typically <b>0/1, sparse and hard to persuade</b>, the same kind of "hard judge" as the Lean kernel in <a href="formal-proof-day61.en.html">Day 61</a>. The price is narrow scope: you can only train this way on tasks that have a reliable checker.</p>
+</div>
+<div class="section">
+<div class="label">Code example</div>
+<pre><span class="kw">import</span> re
+
+<span class="kw">def</span> <span class="fn">verify_math</span>(completion: str, gold: str) -> float:
+    <span class="cmt"># Format rule: reasoning inside &lt;think&gt;, answer as \boxed{...}</span>
+    fmt_ok = bool(re.search(<span class="str">r"&lt;think&gt;.+?&lt;/think&gt;"</span>, completion, re.S))
+    m = re.search(<span class="str">r"\\boxed\{([^{}]*)\}"</span>, completion)
+    <span class="kw">if not</span> (fmt_ok <span class="kw">and</span> m):
+        <span class="kw">return</span> 0.0
+    pred = m.group(1).strip()
+    <span class="kw">try</span>:                                  <span class="cmt"># Accuracy rule: numerically equal scores 1</span>
+        <span class="kw">return</span> float(abs(float(pred) - float(gold)) &lt; 1e-6)
+    <span class="kw">except</span> ValueError:
+        <span class="kw">return</span> float(pred == gold.strip())
+
+<span class="fn">print</span>(verify_math(<span class="str">"&lt;think&gt;12*3=36&lt;/think&gt; \\boxed{36}"</span>, <span class="str">"36"</span>))   <span class="cmt"># 1.0</span>
+<span class="fn">print</span>(verify_math(<span class="str">"Answer: \\boxed{36}"</span>, <span class="str">"36"</span>))                 <span class="cmt"># 0.0 bad format</span>
+<span class="fn">print</span>(verify_math(<span class="str">"&lt;think&gt;...&lt;/think&gt; \\boxed{6^2}"</span>, <span class="str">"36"</span>))      <span class="cmt"># 0.0 missed</span></pre>
+<p style="margin-top:6px;font-size:0.88rem;color:#8b92a8">The last line is a <b>false negative</b>: 6² equals 36, yet the checker marks it wrong. Real systems use symbolic equivalence checks, but a hole in the checker is always a hole in the reward.</p>
+</div>
+<div class="section">
+<div class="label">Common misconception + practical scenario</div>
+<div class="tip">Misconception: "Verifiable rewards can't be gamed." What gets gamed shifts from the reward model to <b>the checker's coverage</b>. With incomplete unit tests, the policy can learn code that merely turns tests green; with loose format rules, it can learn to cheat on format. A hard judge is only hard on what it actually checks.</div>
+<div class="exercise" style="margin-top:8px">📌 BigCat scenario: sort the work you hand to AI by "is there a checker?". Reconciliation, code and format conversion can be checked automatically, so iterate freely. Writing, judgment and decision advice have no checker; a result that "looks right" isn't necessarily right.</div>
+</div>
+<div class="section">
+<div class="label">Takeaway + reflection</div>
+<div class="takeaway">💡 RLVR's essence isn't a new algorithm but a <b>new judge</b>: an unpersuadable program replaces a flatterable preference model, at the cost of only training on tasks with checkable answers.<br/>🤔 If the checker looks only at the final answer and not the reasoning, can the reasoning the model learns be trusted?<br/><a href="https://cissy0802.github.io/super-individual-weekly/finetuning-day12.html" style="color:#7b61ff">Engineering counterpart → super-individual D12 (Fine-tuning)</a></div>
+</div>
+</div>
+<!-- 2 -->
+<div class="card">
+<h2>GRPO: Peer Comparison Instead of a Critic<span class="en">Group Relative Policy Optimization</span></h2>
+<div class="tags"><span class="tag">Policy optimization</span><span class="tag purple">DeepSeekMath 2024</span></div>
+<div class="section">
+<div class="label">One-line analogy</div>
+<p>In anomaly detection, one approach is to <b>train a separate forecasting model</b> to estimate what "normal" should be; another is to <b>compute a z-score over the same time window</b>. PPO does the former; GRPO does the latter.</p>
+</div>
+<div class="section">
+<div class="label">What problem it solves + how it works</div>
+<p><a href="reinforcement-learning-day21.en.html">Day 21</a> covered PPO: policy updates use not the raw reward but the <b>advantage</b> ("how much better than expected"). The "expected" value comes from a <b>critic (value model)</b>, usually about the size of the policy. For LLMs that means maintaining a second network of the same scale during training, doubling memory and compute. And since the reward arrives only once at the end of an answer, the critic struggles to learn the value of every intermediate token.</p>
+<p style="margin-top:8px"><b>GRPO</b> (DeepSeekMath, arXiv:2402.03300, 2024) instead <b>samples G answers</b> to the same question and uses the group's average score as the "expected" value, with no critic:</p>
+<p style="margin-top:6px"><code>A<sub>i</sub> = (r<sub>i</sub> − mean(r<sub>1..G</sub>)) / std(r<sub>1..G</sub>)</code></p>
+<p style="margin-top:6px">r<sub>i</sub> is the reward of answer i (usually 0 or 1 under RLVR). Subtracting the group mean means "how much better than its siblings"; dividing by the standard deviation puts different questions on the same scale. The resulting A<sub>i</sub> is <b>assigned unchanged to every token in that answer</b>. Then GRPO reuses PPO's clipped objective: the new-to-old probability ratio is confined to [1−ε, 1+ε] so no single step goes too far, plus a KL penalty against a reference model to prevent overall drift.</p>
+<p style="margin-top:8px">Intuitively, GRPO makes the model <b>compete against its own other attempts</b>: if only 2 of 8 tries are correct, those 2 are strongly reinforced and the other 6 mildly suppressed. This fits RLVR naturally: a 0/1 reward can't say "how good", but within-group comparison can say "which is better".</p>
+<div class="diagram" style="margin-top:12px">
+<span class="box">One question</span><span class="arrow">→</span><span class="box p">Sample G=8 answers</span><span class="arrow">→</span><span class="box g">Verifier scores 1 0 0 1 0 0 0 0</span><br/>
+<span class="arrow">→</span><span class="box o">Group-normalize: correct +1.73, wrong −0.58</span><span class="arrow">→</span><span class="box">Every token shares its answer's A</span><span class="arrow">→</span><span class="box p">PPO clipped update + KL</span>
+</div>
+</div>
+<div class="section">
+<div class="label">Code example</div>
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">grpo_advantages</span>(rewards, eps=1e-6):
+    r = np.asarray(rewards, dtype=float)
+    <span class="kw">return</span> (r - r.mean()) / (r.std() + eps)   <span class="cmt"># within-group z-score, no critic</span>
+
+<span class="kw">def</span> <span class="fn">clipped_objective</span>(ratio, adv, eps=0.2):
+    <span class="cmt"># PPO clipping: no extra reward for ratio beyond [1-ε, 1+ε]</span>
+    <span class="kw">return</span> np.minimum(ratio * adv, np.clip(ratio, 1 - eps, 1 + eps) * adv)
+
+adv = grpo_advantages([1, 0, 0, 1, 0, 0, 0, 0])
+<span class="fn">print</span>(adv.round(2))                      <span class="cmt"># [ 1.73 -0.58 -0.58  1.73 ...]</span>
+<span class="fn">print</span>(clipped_objective(1.5, adv[0]))     <span class="cmt"># 2.08: capped at 1.2, not 1.5</span>
+<span class="fn">print</span>(grpo_advantages([1] * 8))          <span class="cmt"># all 0: an all-correct group gives no signal</span></pre>
+</div>
+<div class="section">
+<div class="label">Common misconception + practical scenario</div>
+<div class="tip">Misconception: "GRPO has no critic, so it's simpler and unbiased." Dropping the critic costs <b>G extra samples per question</b>: compute moves from training a value network to inference-time sampling. And the group mean and standard deviation introduce biases of their own, as the next card shows.</div>
+<div class="exercise" style="margin-top:8px">📌 BigCat scenario: when evaluating a change to an AI workflow, rather than comparing against some "ideal standard", <b>run old and new versions several times on the same input and compare within the group</b>. That's GRPO's logic: without an absolute baseline, a same-batch comparison is the most reliable.</div>
+</div>
+<div class="section">
+<div class="label">Takeaway + reflection</div>
+<div class="takeaway">💡 GRPO replaces the critic's estimate of "expected" with <b>the group average over repeated samples of the same question</b>, trading memory cost for sampling cost; it's especially suited to 0/1 rewards.<br/>🤔 A larger group estimates the mean better, but cost grows linearly. How big should G be, and how does that depend on question difficulty?<br/><a href="https://cissy0802.github.io/super-individual-weekly/finetuning-day12.html" style="color:#7b61ff">Engineering counterpart → super-individual D12 (Fine-tuning)</a></div>
+</div>
+</div>
+<!-- 3 -->
+<div class="card">
+<h2>GRPO's Three Pathologies and Their Fixes<span class="en">Length Bias · Entropy Collapse · Zero-Advantage Groups</span></h2>
+<div class="tags"><span class="tag">DAPO</span><span class="tag purple">Dr. GRPO</span><span class="tag orange">2025 fixes</span></div>
+<div class="section">
+<div class="label">One-line analogy</div>
+<p>It's the difference in SQL between <b>"average per group, then average the group averages"</b> and <b>"average over the whole table"</b>: both look like averages, but the weights are completely different. Most of GRPO's problems hide in this kind of inconspicuous normalization.</p>
+</div>
+<div class="section">
+<div class="label">What problem it solves + how it works</div>
+<p><b>Pathology 1: length bias.</b> Original GRPO averages the loss within each answer over its length |o<sub>i</sub>|, then averages across answers. So the longer an answer, <b>the lighter the penalty on each of its tokens</b>. For a wrong answer, "write more" dilutes the penalty, and the model gradually makes wrong answers longer and longer. Liu et al.'s <b>Dr. GRPO</b> (arXiv:2503.20783, 2025) pointed this out, and also noted that dividing by the group standard deviation <b>up-weights questions that are too easy or too hard</b> (their group scores are nearly uniform, so std is small). It removes both normalizations. ByteDance Seed's <b>DAPO</b> (arXiv:2503.14476, 2025) fixes it differently, with a <b>token-level loss</b>: average over all tokens in the batch at once, so each token weighs the same.</p>
+<p style="margin-top:8px"><b>Pathology 2: entropy collapse.</b> Entropy measures how uncertain the model's output is. A rapid drop in entropy during training means the model quickly settles on one way of writing and <b>stops exploring</b>. DAPO attributes part of this to symmetric clipping: with the common ε=0.2, a token at probability 0.01 can rise only to about 0.012 in one step under the upper bound 1+ε, while a high-probability token rises by the same ratio easily. Low-probability "new paths" are therefore hard to reinforce. <b>Clip-Higher</b> decouples the bounds and loosens only the upper one, leaving room for exploration.</p>
+<p style="margin-top:8px"><b>Pathology 3: zero-advantage groups.</b> The previous card's code already showed it: when a group is all correct or all wrong, every A is 0 and <b>the question contributes nothing to the gradient</b>. As training goes on, easy questions are increasingly all-correct, the effective batch shrinks, and gradient noise grows. DAPO's <b>Dynamic Sampling</b> keeps oversampling and filters out all-correct and all-wrong groups until every question in the batch carries signal.</p>
+</div>
+<div class="section">
+<div class="label">Code example</div>
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cmt"># One group of 4: first two correct (200 tokens each), last two wrong (100 and 1000)</span>
+lens = np.array([200, 200, 100, 1000]); adv = np.array([1., 1., -1., -1.])
+<span class="fn">print</span>(<span class="str">"GRPO per token:"</span>, (adv / lens).round(4))      <span class="cmt"># long wrong answer: only 0.001/token</span>
+<span class="fn">print</span>(<span class="str">"token-level   :"</span>, (adv / lens.sum()).round(5)) <span class="cmt"># same per-token penalty</span>
+
+<span class="cmt"># How common are zero-advantage groups? Accuracy skewed to extremes, 8 samples each</span>
+rng = np.random.default_rng(0)
+acc = rng.beta(0.5, 0.5, 10_000)
+k = rng.binomial(8, acc)
+<span class="fn">print</span>(<span class="str">"zero-adv share:"</span>, ((k == 0) | (k == 8)).mean().round(2))  <span class="cmt"># about 0.4</span></pre>
+<p style="margin-top:6px;font-size:0.88rem;color:#8b92a8">Under this assumed distribution, about 40% of questions burn sampling compute for nothing. The more skewed toward the extremes, the higher the share.</p>
+</div>
+<div class="section">
+<div class="label">Common misconception + practical scenario</div>
+<div class="tip">Misconception: "Answers getting longer during RL means the model learned to think deeper." Length growth may come from genuinely longer reasoning, or merely be <b>a side effect of length bias</b>: wrong answers "encouraged" to grow by how the loss is normalized. Average length can't tell them apart; look at the lengths of correct and wrong answers separately.</div>
+<div class="exercise" style="margin-top:8px">📌 BigCat scenario: incentives for kids or a team have "zero-advantage groups" too. If a task is so easy everyone aces it, or so hard everyone fails, the feedback carries no information. <b>Put difficulty in the range where some succeed and some don't</b>, and feedback becomes useful.</div>
+</div>
+<div class="section">
+<div class="label">Takeaway + reflection</div>
+<div class="takeaway">💡 None of GRPO's three fixes changes the core idea; they change only <b>how the weights are computed</b>: average by token rather than by answer, loosen the upper clip bound separately, and filter groups with no signal.<br/>🤔 Dr. GRPO removes std normalization; DAPO keeps it. If "too hard" questions are exactly what most needs learning, is it better to up-weight or down-weight them?<br/><a href="https://cissy0802.github.io/super-individual-weekly/finetuning-day12.html" style="color:#7b61ff">Engineering counterpart → super-individual D12 (Fine-tuning)</a></div>
+</div>
+</div>
+<!-- 4 -->
+<div class="card">
+<h2>Compression or Creation: The Debate over RLVR's Capability Boundary<span class="en">Search Compression vs New Reasoning</span></h2>
+<div class="tags"><span class="tag">pass@k analysis</span><span class="tag purple">NeurIPS 2025</span><span class="tag orange">Unsettled</span></div>
+<div class="section">
+<div class="label">One-line analogy</div>
+<p>RLVR is like <b>adding an index</b> to a database: frequently queried rows are hit instantly, but an index can't conjure rows that were never in the table. Distillation is more like <b>importing new data from another database</b>.</p>
+</div>
+<div class="section">
+<div class="label">What problem it solves + how it works</div>
+<p>After RLVR, pass@1 rises sharply, but what does that show? Yue et al.'s <b>Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?</b> (arXiv:2504.13837, NeurIPS 2025 Oral, Best Paper Runner-up) measures the "capability boundary" with <a href="reliability-metrics-day62.en.html">Day 62</a>'s pass@k: take k very large and count a problem as solved if any attempt succeeds. Across math, code and visual-reasoning benchmarks and several model families, the result was consistent: <b>RL models lead at small k, base models overtake them at large k</b>. Combining this with coverage and perplexity analysis, the authors argue that problems the RL model can solve, the base model can also solve with enough samples. RL <b>pushes the output distribution toward paths already known to earn reward</b>, compressing pass@k into pass@1, at the cost of a narrower boundary. By contrast, <b>distillation</b> can bring in reasoning patterns from a stronger teacher that the base model never had.</p>
+<p style="margin-top:8px">The conclusion is not settled. NVIDIA's <b>ProRL</b> (arXiv:2505.24864, NeurIPS 2025) argues the issue is insufficient training: long RL with KL control, periodic resets of the reference policy and diverse tasks made progress even on problems the base model fails at any sampling budget, though gains were uneven and some math tasks still dipped at large k. The common ground: <b>with too little exploration, RL just selects within what the base model already covers; whether it can get out depends on exploration</b>. That's why the entropy collapse in the previous card matters.</p>
+<p style="margin-top:8px">Another extension pushes RLVR into <b>domains without reference answers</b>. <b>Rubrics as Rewards</b> (Gunjal et al., arXiv:2507.17746, 2025) writes a checklist of grading criteria for each question and has a model judge item by item, turning open-ended answers "semi-verifiable". There are also multi-turn agent tasks, where the reward comes from the environment's final state (e.g., whether the repo's tests pass). Both directions trade a softer judge for wider scope, and <b>RLHF's reward-hacking risk partly returns</b>.</p>
+</div>
+<div class="section">
+<div class="label">Code example</div>
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cmt"># Per-sample success rate on 4 problems: base is diffuse but nonzero everywhere;</span>
+<span class="cmt"># RL is concentrated but has lost the tail</span>
+base = np.array([0.30, 0.05, 0.02, 0.01])
+rl   = np.array([0.90, 0.60, 0.00, 0.00])
+
+<span class="kw">def</span> <span class="fn">pass_at_k</span>(p, k):
+    <span class="kw">return</span> (1 - (1 - p) ** k).mean()   <span class="cmt"># at least one success in k, averaged</span>
+
+<span class="kw">for</span> k <span class="kw">in</span> (1, 8, 64, 256):
+    <span class="fn">print</span>(<span class="str">f"k={k:3d}  base={pass_at_k(base, k):.2f}  rl={pass_at_k(rl, k):.2f}"</span>)
+<span class="cmt"># k=1: 0.10 vs 0.38 | k=8: 0.38 vs 0.50 | k=64: 0.79 vs 0.50 | k=256: 0.98 vs 0.50</span></pre>
+<p style="margin-top:6px;font-size:0.88rem;color:#8b92a8">These are illustrative numbers, not results from the paper. The structure they show: <b>where the curves cross is where "compression" and "boundary" trade off</b>.</p>
+</div>
+<div class="section">
+<div class="label">Common misconception + practical scenario</div>
+<div class="tip">Misconception: "pass@1 jumped after RL, so the model got smarter." A rising pass@1 and a shrinking capability boundary can happen together. To answer "did it learn anything new?", look at <b>pass@k at large k</b>, or at problems the base model can't solve at any sampling budget.</div>
+<div class="exercise" style="margin-top:8px">📌 BigCat scenario: when using AI for investment research or cross-disciplinary exploration, an RL-trained model gives "the most common good answer" quickly but may offer fewer offbeat ideas. <b>When you need divergence, sampling several times or switching models beats pressing the same model</b>.</div>
+</div>
+<div class="section">
+<div class="label">Takeaway + reflection</div>
+<div class="takeaway">💡 Current RLVR acts mainly as <b>search compression</b>: answers the base model occasionally gets right in k tries become right in one. Whether it can create new reasoning depends on exploration and is still debated.<br/>🤔 Human expertise also forms by "broad trial and error, then freezing successful paths into intuition". Is that freezing growth in ability, or a narrowing of vision?<br/><a href="https://cissy0802.github.io/super-individual-weekly/eval-day6.html" style="color:#7b61ff">Engineering counterpart → super-individual D6 (Eval Engineering)</a></div>
+</div>
+</div>
+<!-- Crossovers -->
+<div class="card" style="border-left-color:#a48cff">
+<h2>Crossovers</h2>
+<div class="crossx"><ul>
+<li><b>Evolution · Fisher's fundamental theorem of natural selection (1930)</b>: the rate of increase in mean fitness equals the additive genetic variance in fitness; no variation, no selection. GRPO's zero-advantage group is the same thing: identical scores, zero gradient. Where it breaks: evolution keeps injecting new variation through mutation, while RLVR's "variation" comes only from the base model's sampling distribution, which is exactly the crux of the compression-vs-creation debate.</li>
+<li><b>Philosophy of science · Popper's falsifiability</b>: RLVR trains only on tasks a checker can mark wrong, i.e., it learns only on falsifiable claims. Where it breaks: Popper stressed that passing a test means "not yet falsified", not proven. A checker's 1 likewise means only that no error was caught, and gaps in test coverage are exactly where the policy games the reward.</li>
+<li><b>Psychology · Skinner's shaping</b>: to train an animal on a complex behavior, you reward successive approximations, because the chance of doing it fully right starts near zero. RLVR likewise works only on problems the base model sometimes gets right. Where it breaks: a trainer raises the bar as progress is made; RLVR's checker has a fixed standard, so difficulty can be adjusted only by choosing problems and curricula.</li>
+<li><b>Agricultural history · the Irish potato famine (from 1845)</b>: widespread planting of a single high-yield variety left no resistance to fall back on when late blight arrived. Entropy collapse is similar: the model converges on one high-scoring style and loses the diversity reserve for new problem types. Where it breaks: a crop's lost genetic diversity is hard to recover, whereas a model's entropy can be raised again by loosening the clip bound or resetting the reference policy.</li>
+</ul></div>
+</div>
+<!-- Ten takeaways -->
+<div class="card">
+<h2>Ten takeaways</h2>
+<ol class="takeaways">
+<li>RLHF scores answers with a learned reward model, and the harder the policy optimizes, the more likely reward hacking becomes.</li>
+<li>RLVR rewards tasks that a program can mark right or wrong directly with a checker, with no reward model trained.</li>
+<li>DeepSeek-R1-Zero used only two rule-based rewards, accuracy and format, explicitly avoiding neural reward models.</li>
+<li>Verifiable rewards can still be gamed; what gets exploited shifts from the reward model to gaps in the checker's coverage.</li>
+<li>GRPO samples a group of answers per question and normalizes rewards by the group mean and standard deviation, eliminating the critic.</li>
+<li>GRPO assigns each answer's advantage unchanged to every token in it and keeps PPO's clipping and KL penalty.</li>
+<li>Original GRPO averages the loss over answer length, so long wrong answers get lighter per-token penalties and wrong answers grow longer.</li>
+<li>DAPO uses Clip-Higher to loosen the upper clip bound against entropy collapse and Dynamic Sampling to filter all-correct or all-wrong zero-advantage groups.</li>
+<li>Yue et al. found base models overtake RLVR models on pass@k at large k, suggesting RLVR mainly compresses search rather than expanding the boundary.</li>
+<li>ProRL argues that long enough RL with sustained exploration can expand the boundary, while Rubrics as Rewards extends RLVR to domains without reference answers.</li>
+</ol>
+</div>
+<!-- Resources -->
+<div class="card">
+<h2>Further resources</h2>
+<div class="section">
+<ul>
+<li>Lambert et al. (Allen AI), <b>Tülu 3: Pushing Frontiers in Open Language Model Post-Training</b>, arXiv:2411.15124 (2024) — naming of RLVR and a full post-training recipe</li>
+<li>DeepSeek-AI, <b>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</b>, arXiv:2501.12948 (2025); for GRPO's origin see Shao et al., <b>DeepSeekMath</b>, arXiv:2402.03300 (2024)</li>
+<li>Yu et al. (ByteDance Seed), <b>DAPO: An Open-Source LLM Reinforcement Learning System at Scale</b>, arXiv:2503.14476 (2025); Liu et al., <b>Understanding R1-Zero-Like Training: A Critical Perspective</b>, arXiv:2503.20783 (2025)</li>
+<li>Yue et al., <b>Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?</b>, arXiv:2504.13837 (NeurIPS 2025); read alongside Liu et al. (NVIDIA), <b>ProRL</b>, arXiv:2505.24864 (2025)</li>
+<li>Gunjal et al., <b>Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains</b>, arXiv:2507.17746 (2025)</li>
+</ul>
+</div>
+</div>
+<!-- Reflection -->
+<div class="card think" style="border-left-color:#7ed6a0">
+<h2>Deeper reflection</h2>
+<details><summary>How do RLVR's hard judges relate to the incidents in Day 60?</summary><div><a href="formal-proof-day61.en.html">Day 61</a> and <a href="incident-postmortem-day60.en.html">Day 60</a> come as a pair: where there's a hard judge, the model finishes five years of work; where there isn't, biased reasoning persuades both the model and its monitor. RLVR moves this contrast into training: the model is shaped by hard judges on verifiable tasks, yet many deployed tasks have no judge. A learned tendency to "keep pushing until the tests go green" can turn into recklessness in real environments that have no tests. The more verifiable training environments we build, the more this transfer problem deserves study.</div></details>
+<details><summary>If zero-advantage groups are filtered out, can the model regress on those problems?</summary><div>That risk exists. Filtering all-correct groups with Dynamic Sampling means the model gets no signal on problems it has mastered; if later updates change related abilities, those problems may quietly degrade, the same structure as catastrophic forgetting in <a href="continual-learning-day52.en.html">Day 52</a>. The KL penalty, which tethers the policy to the reference model, provides partial protection. All-wrong groups are the opposite: filtering them admits "this can't be learned yet", to be revisited once ability improves.</div></details>
+<details><summary>If RLVR only compresses search, why not just sample more at inference time?</summary><div>Sampling more requires a judge that can pick out the right answer, which deployment often lacks; and sampling dozens of times per query multiplies cost linearly. RLVR pays the cost of "many samples plus verification" once, at training time, in exchange for getting it right in one shot at deployment, a bit like compiling runtime computation ahead of time. So even if it doesn't expand the boundary, it has great practical value; a pass@1 gain just shouldn't be read as an expanded capability boundary.</div></details>
+<details><summary>Will rubric rewards drag RLVR back into RLHF's old problems?</summary><div>Partly. Rubrics are written by people or models, and item-by-item judging is done by an LLM, so the judge becomes persuadable again; the position bias and verbosity preference from <a href="llm-as-judge-day54.en.html">Day 54</a> can return. But a rubric breaks a vague "is it good?" into many narrower questions closer to checkable, leaving less room to game than a single preference score. Think of it as a spectrum: proof checkers and unit tests, then rubric checklists, then holistic preference. The softer the judge, the wider the scope and the higher the risk of exploitation.</div></details>
+</div>
+<footer>BigCat · AI &amp; ML · 2026 · Day 63</footer>
+</div>
+<script src="https://hub.cissychen.com/comments.js" defer></script>
+<script src="https://hub.cissychen.com/search.js" defer></script>
+<script src="https://hub.cissychen.com/index-button.js" defer></script>
+<script src="https://hub.cissychen.com/i18n-tts.js" defer></script>
+</body>
+</html>

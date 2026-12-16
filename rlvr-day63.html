@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI/ML 详解：RLVR 与可验证奖励强化学习 — Day 63</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"SF Pro Display","Noto Sans SC","Segoe UI",Roboto,sans-serif;background:#0a0e1a;color:#e4e6eb;line-height:1.75}
+.container{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+header{text-align:center;padding:48px 0 32px;border-bottom:1px solid #1f2740;margin-bottom:36px}
+header h1{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#00d4ff 0%,#7b61ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.5px}
+header .meta{margin-top:10px;font-size:0.92rem;color:#8b92a8;font-family:"SF Mono",Menlo,monospace}
+header .audience{margin-top:8px;font-size:0.85rem;color:#7b61ff}
+.card{background:#141a2e;border-radius:14px;padding:28px;margin-bottom:24px;border-left:3px solid #00d4ff;box-shadow:0 2px 14px rgba(0,212,255,0.06)}
+.card h2{font-size:1.35rem;color:#e4e6eb;margin-bottom:6px}
+.card .en{color:#8b92a8;font-weight:400;font-size:1rem;margin-left:6px;font-family:"SF Mono",Menlo,monospace}
+.tags{margin:10px 0 18px}
+.tag{display:inline-block;background:rgba(0,212,255,0.12);color:#00d4ff;font-size:0.72rem;padding:3px 10px;border-radius:10px;margin-right:6px;font-family:"SF Mono",Menlo,monospace;letter-spacing:0.5px}
+.tag.purple{background:rgba(123,97,255,0.14);color:#a48cff}
+.tag.orange{background:rgba(255,180,80,0.14);color:#ffb450}
+.section{margin-top:16px}
+.section .label{display:inline-block;font-size:0.78rem;color:#00d4ff;font-weight:700;letter-spacing:0.5px;margin-bottom:6px;font-family:"SF Mono",Menlo,monospace}
+.section p{color:#cfd3df;font-size:0.96rem}
+.section ul{margin-left:18px;color:#cfd3df;font-size:0.95rem}
+pre{background:#0a0e1a;border:1px solid #1f2740;border-radius:8px;padding:16px;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:0.85rem;color:#cfd3df;line-height:1.6;margin-top:8px}
+pre .kw{color:#7b61ff}
+pre .str{color:#7ed6a0}
+pre .cmt{color:#5a6378;font-style:italic}
+pre .fn{color:#00d4ff}
+.tip{background:rgba(255,180,80,0.08);border-left:2px solid #ffb450;padding:12px 14px;border-radius:6px;color:#e4d4b8;font-size:0.92rem}
+.exercise{background:rgba(126,214,160,0.07);border-left:2px solid #7ed6a0;padding:12px 14px;border-radius:6px;color:#cfdcd0;font-size:0.92rem}
+.takeaway{background:rgba(0,212,255,0.06);border-left:2px solid #00d4ff;padding:12px 14px;border-radius:6px;color:#cfe9f5;font-size:0.92rem}
+.think details{background:rgba(126,214,160,0.06);border-left:2px solid #7ed6a0;border-radius:6px;margin-bottom:8px;overflow:hidden;transition:background 0.15s}
+.think details[open]{background:rgba(126,214,160,0.1)}
+.think details summary{cursor:pointer;padding:11px 14px;color:#cfdcd0;font-size:0.92rem;font-weight:600;list-style:none;user-select:none;transition:color 0.15s,background 0.15s}
+.think details summary::-webkit-details-marker{display:none}
+.think details summary::before{content:"▸";color:#7ed6a0;display:inline-block;margin-right:8px;transition:transform 0.15s;font-size:0.8rem}
+.think details[open] summary::before{transform:rotate(90deg)}
+.think details summary:hover{color:#fff;background:rgba(126,214,160,0.08)}
+.think details > div{padding:12px 16px 14px 30px;background:rgba(10,14,26,0.55);color:#cfd3df;font-size:0.9rem;line-height:1.75;border-top:1px solid rgba(126,214,160,0.15)}
+.diagram{background:#0a0e1a;border:1px solid #1f2740;border-radius:8px;padding:18px;margin-top:8px;overflow-x:auto;font-family:"SF Mono",Menlo,monospace;font-size:0.82rem;color:#cfd3df;line-height:1.7}
+.diagram .box{display:inline-block;border:1px solid #00d4ff;border-radius:6px;padding:4px 10px;margin:3px;color:#00d4ff}
+.diagram .box.p{border-color:#7b61ff;color:#a48cff}
+.diagram .box.g{border-color:#7ed6a0;color:#7ed6a0}
+.diagram .box.r{border-color:#ff6b6b;color:#ff8e8e}
+.diagram .box.o{border-color:#ffb450;color:#ffb450}
+.diagram .arrow{color:#5a6378;margin:0 4px}
+.bar{display:inline-block;background:linear-gradient(180deg,#00d4ff,#7b61ff);border-radius:3px;vertical-align:bottom;margin:0 2px}
+a{color:#00d4ff;text-decoration:none}
+a:hover{color:#7b61ff;text-decoration:underline}
+footer{text-align:center;padding:40px 0 0;font-size:0.82rem;color:#5a6378}
+.crossx ul{list-style:none;margin:6px 0 0;padding:0}
+.crossx li{margin:12px 0;padding-left:14px;border-left:2px solid rgba(123,97,255,0.45);color:#cfd3df;font-size:0.95rem}
+.crossx b{color:#a48cff}
+.takeaways{counter-reset:tk;list-style:none;margin:6px 0 0;padding:0;border:1px solid rgba(0,212,255,0.28);border-radius:12px;background:rgba(0,212,255,0.04)}
+.takeaways li{counter-increment:tk;position:relative;margin:0;padding:11px 18px 11px 52px;border-top:1px solid rgba(0,212,255,0.12);font-size:0.93rem;line-height:1.75;color:#cfd3df}
+.takeaways li:first-child{border-top:none}
+.takeaways li::before{content:counter(tk,decimal-leading-zero);position:absolute;left:18px;top:12px;font-family:"SF Mono",Menlo,monospace;font-size:0.78rem;color:#00d4ff}
+@media(max-width:600px){
+  header h1{font-size:1.5rem}
+  .card{padding:20px}
+  .card h2{font-size:1.15rem}
+  pre{font-size:0.78rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>AI/ML 详解：RLVR 与可验证奖励强化学习</h1>
+<div class="meta">Day 63 · 2026-12-16</div>
+<div class="audience">面向：有编程经验的非 AI 方向工程师 · 难度：进阶</div>
+</header>
+<div class="cross-ref" style="margin: 24px auto; max-width: 760px; padding: 14px 18px; border-left: 3px solid #7b61ff; background: rgba(123,97,255,0.10); border-radius: 4px; font-size: 0.92rem;">
+<p style="color:#cfd3df">RLHF 的裁判是一个<b>学出来的偏好模型</b>，会被钻空子；2024–2025 年推理模型的突破，很大程度来自换了一种裁判：<b>程序、测试、证明器</b>。本期讲四件事：RLVR 是什么、GRPO 怎么省掉 Critic、GRPO 的三个病灶如何被修正、以及「RL 到底教会了新东西，还是只是把已有的答案找得更快」。前置阅读：<a href="reinforcement-learning-day21.html">Day 21 强化学习</a>、<a href="alignment-math-day26.html">Day 26 对齐数学</a>、<a href="reasoning-models-day28.html">Day 28 推理模型</a>、<a href="formal-proof-day61.html">Day 61 机器证明</a>、<a href="reliability-metrics-day62.html">Day 62 可靠性度量</a>。</p>
+</div>
+<!-- 1 -->
+<div class="card">
+<h2>RLVR：把裁判从「偏好」换成「验证器」<span class="en">Reinforcement Learning with Verifiable Rewards</span></h2>
+<div class="tags"><span class="tag">奖励设计</span><span class="tag purple">Tülu 3 · DeepSeek-R1</span></div>
+<div class="section">
+<div class="label">一句话类比</div>
+<p>RLHF 像<b>人工 code review 打分</b>：评审有品味也有盲点，写代码的人久了会学会「讨评审喜欢」；RLVR 像 <b>CI 流水线</b>：测试过了就是绿，没过就是红，没有商量余地。</p>
+</div>
+<div class="section">
+<div class="label">它解决什么问题 + 工作机制</div>
+<p><a href="alignment-math-day26.html">Day 26</a> 讲过 RLHF：先用人类偏好训练一个<b>奖励模型</b>（reward model，给回答打分的神经网络），再用强化学习让策略模型追高分。问题在于奖励模型本身是近似的，策略优化得越狠，越容易找到「奖励模型给高分、但人并不认可」的回答，这就是 <b>reward hacking（奖励被钻空子）</b>。</p>
+<p style="margin-top:8px"><b>RLVR（可验证奖励强化学习）</b>的思路是：对答案能被程序判定对错的任务，<b>干脆不要奖励模型</b>。奖励直接来自一个确定的检查器：数学题比对最终答案，代码题跑单元测试，指令题检查「是否正好三段」这类可编程约束。Allen AI 的 <b>Tülu 3</b>（arXiv:2411.15124，2024）把这种做法命名为 RLVR，放在 SFT、DPO 之后作为最后一个训练阶段。</p>
+<p style="margin-top:8px">真正让它出名的是 <b>DeepSeek-R1</b>（arXiv:2501.12948，2025）。其 R1-Zero 版本从基座模型直接做强化学习，奖励只有两条规则：<b>答案正确性</b>与<b>格式</b>（推理写在指定标签里）。论文明确说明不用神经奖励模型，原因正是大规模 RL 中它容易被钻空子。训练中模型自发地把推理写得越来越长，并出现回头复查的行为，作者称之为「aha moment」。不过后续研究（Liu et al.，arXiv:2503.20783）发现，<b>基座模型本来就会这类自我反思</b>，RL 更多是把它放大了。</p>
+<p style="margin-top:8px">要点在于<b>奖励的性质变了</b>：RLHF 的奖励是连续的、可被讨好的；RLVR 的奖励通常是 <b>0/1、稀疏、难以说服</b>，和 <a href="formal-proof-day61.html">Day 61</a> 里 Lean 内核是同一类「硬裁判」。代价是适用面窄：只有存在可靠检查器的任务才能这样训练。</p>
+</div>
+<div class="section">
+<div class="label">代码示例</div>
+<pre><span class="kw">import</span> re
+
+<span class="kw">def</span> <span class="fn">verify_math</span>(completion: str, gold: str) -> float:
+    <span class="cmt"># 格式规则：推理写在 &lt;think&gt; 里，答案写成 \boxed{...}</span>
+    fmt_ok = bool(re.search(<span class="str">r"&lt;think&gt;.+?&lt;/think&gt;"</span>, completion, re.S))
+    m = re.search(<span class="str">r"\\boxed\{([^{}]*)\}"</span>, completion)
+    <span class="kw">if not</span> (fmt_ok <span class="kw">and</span> m):
+        <span class="kw">return</span> 0.0
+    pred = m.group(1).strip()
+    <span class="kw">try</span>:                                  <span class="cmt"># 正确性规则：数值相等即得分</span>
+        <span class="kw">return</span> float(abs(float(pred) - float(gold)) &lt; 1e-6)
+    <span class="kw">except</span> ValueError:
+        <span class="kw">return</span> float(pred == gold.strip())
+
+<span class="fn">print</span>(verify_math(<span class="str">"&lt;think&gt;12*3=36&lt;/think&gt; \\boxed{36}"</span>, <span class="str">"36"</span>))   <span class="cmt"># 1.0</span>
+<span class="fn">print</span>(verify_math(<span class="str">"答案 \\boxed{36}"</span>, <span class="str">"36"</span>))                     <span class="cmt"># 0.0 格式不符</span>
+<span class="fn">print</span>(verify_math(<span class="str">"&lt;think&gt;...&lt;/think&gt; \\boxed{6^2}"</span>, <span class="str">"36"</span>))      <span class="cmt"># 0.0 漏判</span></pre>
+<p style="margin-top:6px;font-size:0.88rem;color:#8b92a8">最后一行是<b>假阴性</b>：6² 等于 36，检查器却判错。真实系统会用符号等价判定，但检查器的漏洞始终是奖励的漏洞。</p>
+</div>
+<div class="section">
+<div class="label">常见误区 + 实践场景</div>
+<div class="tip">误区：「可验证奖励就不会被钻空子」。被钻的从奖励模型换成了<b>检查器的覆盖面</b>：单元测试不全，策略就可能学会只让测试变绿的写法；格式规则太松，就可能学会在格式上取巧。硬裁判只对它检查的那部分是硬的。</div>
+<div class="exercise" style="margin-top:8px">📌 BigCat 场景：把日常交给 AI 的活按「有没有检查器」分两类。数据对账、代码、格式转换这类能自动核对的，可以放心多轮迭代；写作、判断、决策建议这类没有检查器的，结果「看起来对」并不代表对。</div>
+</div>
+<div class="section">
+<div class="label">Takeaway + 思考题</div>
+<div class="takeaway">💡 RLVR 的本质不是新算法，而是<b>换裁判</b>：用不会被说服的程序替代会被讨好的偏好模型，代价是只能训练有答案可查的任务。<br/>🤔 如果检查器只看最终答案、不看推理过程，模型学到的推理还可信吗？<br/><a href="https://cissy0802.github.io/super-individual-weekly/finetuning-day12.html" style="color:#7b61ff">工程对应 → super-individual D12 (Fine-tuning)</a></div>
+</div>
+</div>
+<!-- 2 -->
+<div class="card">
+<h2>GRPO：用组内互评代替 Critic<span class="en">Group Relative Policy Optimization</span></h2>
+<div class="tags"><span class="tag">策略优化</span><span class="tag purple">DeepSeekMath 2024</span></div>
+<div class="section">
+<div class="label">一句话类比</div>
+<p>做异常检测时，一种做法是<b>另训一个预测模型</b>估计「正常值应该是多少」；另一种是直接拿<b>同一时间窗内的数据算 z-score</b>。PPO 用的是前者，GRPO 用的是后者。</p>
+</div>
+<div class="section">
+<div class="label">它解决什么问题 + 工作机制</div>
+<p><a href="reinforcement-learning-day21.html">Day 21</a> 讲过 PPO：更新策略时不看奖励本身，而看<b>优势</b>（advantage，「这次比预期好多少」）。「预期」由一个 <b>Critic（价值模型）</b>给出，它通常和策略模型差不多大。对大语言模型来说，这意味着训练时要多维护一个同等规模的网络，显存和算力都翻倍；而且奖励只在回答末尾给一次，Critic 很难学准中间每个 token 的价值。</p>
+<p style="margin-top:8px"><b>GRPO</b>（DeepSeekMath，arXiv:2402.03300，2024）的做法是：对同一道题<b>采样 G 个回答</b>，用这一组的平均分当「预期」，不再训练 Critic：</p>
+<p style="margin-top:6px"><code>A<sub>i</sub> = (r<sub>i</sub> − mean(r<sub>1..G</sub>)) / std(r<sub>1..G</sub>)</code></p>
+<p style="margin-top:6px">r<sub>i</sub> 是第 i 个回答的奖励（RLVR 下多为 0 或 1）；减去组均值，表示「比同组兄弟好多少」；除以标准差，把不同题目的分数拉到同一尺度。算出的 A<sub>i</sub> 会<b>原样分给这个回答里的每一个 token</b>。之后沿用 PPO 的裁剪目标：新旧策略的概率比 ratio 被限制在 [1−ε, 1+ε] 内，防止一步走太远；再加一项与参考模型的 KL 惩罚，防止整体漂移。</p>
+<p style="margin-top:8px">直觉上，GRPO 让模型<b>和自己的另外几次尝试比</b>：8 次里只有 2 次做对，这 2 次的写法就被大幅强化，另外 6 次被轻度抑制。它天然适合 RLVR：0/1 奖励本身无法区分「多好」，但组内对比可以区分「谁更好」。</p>
+<div class="diagram" style="margin-top:12px">
+<span class="box">同一道题</span><span class="arrow">→</span><span class="box p">采样 G=8 个回答</span><span class="arrow">→</span><span class="box g">验证器打分 1 0 0 1 0 0 0 0</span><br/>
+<span class="arrow">→</span><span class="box o">组内标准化：对的 +1.73，错的 −0.58</span><span class="arrow">→</span><span class="box">每个 token 共享所在回答的 A</span><span class="arrow">→</span><span class="box p">PPO 裁剪更新 + KL</span>
+</div>
+</div>
+<div class="section">
+<div class="label">代码示例</div>
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">grpo_advantages</span>(rewards, eps=1e-6):
+    r = np.asarray(rewards, dtype=float)
+    <span class="kw">return</span> (r - r.mean()) / (r.std() + eps)   <span class="cmt"># 组内 z-score，无需 Critic</span>
+
+<span class="kw">def</span> <span class="fn">clipped_objective</span>(ratio, adv, eps=0.2):
+    <span class="cmt"># PPO 裁剪：概率比超出 [1-ε, 1+ε] 的部分不再给额外奖励</span>
+    <span class="kw">return</span> np.minimum(ratio * adv, np.clip(ratio, 1 - eps, 1 + eps) * adv)
+
+adv = grpo_advantages([1, 0, 0, 1, 0, 0, 0, 0])
+<span class="fn">print</span>(adv.round(2))                      <span class="cmt"># [ 1.73 -0.58 -0.58  1.73 ...]</span>
+<span class="fn">print</span>(clipped_objective(1.5, adv[0]))     <span class="cmt"># 2.08：按 1.2 封顶，而非 1.5</span>
+<span class="fn">print</span>(grpo_advantages([1] * 8))          <span class="cmt"># 全 0：全对的组没有学习信号</span></pre>
+</div>
+<div class="section">
+<div class="label">常见误区 + 实践场景</div>
+<div class="tip">误区：「GRPO 没有 Critic，所以更简单、没有偏差」。省掉 Critic 的代价是<b>每道题要多采样 G 次</b>，计算从训练价值网络转移到了推理采样；而组内均值和标准差本身也会引入偏差，见下一张卡片。</div>
+<div class="exercise" style="margin-top:8px">📌 BigCat 场景：评估一个 AI 工作流的改动时，与其和某个「理想标准」比，不如<b>对同一输入跑几次新旧两版，看组内相对好坏</b>。这正是 GRPO 的思路：没有绝对基线时，同批对照最可靠。</div>
+</div>
+<div class="section">
+<div class="label">Takeaway + 思考题</div>
+<div class="takeaway">💡 GRPO 用<b>同题多次采样的组内平均</b>代替 Critic 估计「预期」，把显存成本换成采样成本，特别适合 0/1 奖励。<br/>🤔 组越大，均值估得越准，但成本线性增长。G 取多少才够？它和题目难度有什么关系？<br/><a href="https://cissy0802.github.io/super-individual-weekly/finetuning-day12.html" style="color:#7b61ff">工程对应 → super-individual D12 (Fine-tuning)</a></div>
+</div>
+</div>
+<!-- 3 -->
+<div class="card">
+<h2>GRPO 的三个病灶与修正<span class="en">Length Bias · Entropy Collapse · Zero-Advantage Groups</span></h2>
+<div class="tags"><span class="tag">DAPO</span><span class="tag purple">Dr. GRPO</span><span class="tag orange">2025 修正</span></div>
+<div class="section">
+<div class="label">一句话类比</div>
+<p>像 SQL 里 <b>「先按组求平均，再对组平均求平均」</b>和<b>「直接对全表求平均」</b>的区别：看似都是平均，权重却完全不同。GRPO 的几个问题，大多出在这类不起眼的归一化上。</p>
+</div>
+<div class="section">
+<div class="label">它解决什么问题 + 工作机制</div>
+<p><b>病灶一：长度偏置。</b>原版 GRPO 的损失先在每个回答内部按长度 |o<sub>i</sub>| 求平均，再对回答求平均。于是一个回答越长，<b>分到每个 token 上的惩罚越轻</b>。对错误回答而言，「写长一点」就能稀释惩罚，模型会逐渐把错误回答写得越来越长。Liu et al. 的 <b>Dr. GRPO</b>（arXiv:2503.20783，2025）指出了这一点，同时指出除以组内标准差会<b>放大太简单或太难的题</b>（这类题组内分数几乎一致，std 很小），于是把两个归一化都去掉。ByteDance Seed 的 <b>DAPO</b>（arXiv:2503.14476，2025）给出另一种修法：<b>token 级损失</b>，全批所有 token 一起平均，每个 token 权重相同。</p>
+<p style="margin-top:8px"><b>病灶二：熵坍缩。</b>熵（entropy）衡量模型输出的不确定程度。训练中熵迅速下降，意味着模型很快只会一种写法，<b>不再探索</b>。DAPO 认为原因之一在于对称裁剪：按常用的 ε=0.2，若某个 token 原概率是 0.01，上界 1+ε 只允许它一步涨到约 0.012，而高概率 token 涨同样的比例却很容易。低概率的「新路子」因此很难被强化。<b>Clip-Higher</b> 把上下界拆开，单独放宽上界，给探索留出空间。</p>
+<p style="margin-top:8px"><b>病灶三：零优势组。</b>上一张卡片的代码已经显示：一组回答全对或全错时，A 全为 0，<b>这道题对梯度毫无贡献</b>。训练越往后，简单题越容易全对，有效批量越小，梯度噪声越大。DAPO 的 <b>Dynamic Sampling</b> 持续多采样，过滤掉全对、全错的组，直到批内每道题都带有学习信号。</p>
+</div>
+<div class="section">
+<div class="label">代码示例</div>
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cmt"># 一组 4 个回答：前两个对（各 200 token），后两个错（100 与 1000 token）</span>
+lens = np.array([200, 200, 100, 1000]); adv = np.array([1., 1., -1., -1.])
+<span class="fn">print</span>(<span class="str">"GRPO 每 token:"</span>, (adv / lens).round(4))       <span class="cmt"># 长错答每 token 只罚 0.001</span>
+<span class="fn">print</span>(<span class="str">"token 级   :"</span>, (adv / lens.sum()).round(5)) <span class="cmt"># 长短错答每 token 同罚</span>
+
+<span class="cmt"># 零优势组有多常见：每题真实正确率分布在两端，每题采 8 个</span>
+rng = np.random.default_rng(0)
+acc = rng.beta(0.5, 0.5, 10_000)
+k = rng.binomial(8, acc)
+<span class="fn">print</span>(<span class="str">"零优势组占比:"</span>, ((k == 0) | (k == 8)).mean().round(2))  <span class="cmt"># 约 0.4</span></pre>
+<p style="margin-top:6px;font-size:0.88rem;color:#8b92a8">在这个假设分布下，约四成的题白白消耗了采样算力。分布越偏向两端，比例越高。</p>
+</div>
+<div class="section">
+<div class="label">常见误区 + 实践场景</div>
+<div class="tip">误区：「RL 训练中回答越来越长，说明模型学会了深入思考」。长度增长可能来自真正更长的推理，也可能只是<b>长度偏置的副作用</b>：错误回答被奖励函数的归一化方式「鼓励」变长。只看平均长度分不清两者，要分开看正确与错误回答的长度。</div>
+<div class="exercise" style="margin-top:8px">📌 BigCat 场景：给孩子或团队设计激励时同样存在「零优势组」：任务太简单人人满分、太难人人零分，反馈就不携带信息。<b>把难度放在「有人做到、有人做不到」的区间</b>，反馈才有用。</div>
+</div>
+<div class="section">
+<div class="label">Takeaway + 思考题</div>
+<div class="takeaway">💡 GRPO 的三个修正都不改核心思想，只改<b>权重怎么算</b>：按 token 而非按回答平均、上界单独放宽、过滤没有信号的组。<br/>🤔 Dr. GRPO 去掉 std 归一化，DAPO 保留了它。如果「太难的题」恰恰是最需要学的，放大还是缩小它们的权重更合理？<br/><a href="https://cissy0802.github.io/super-individual-weekly/finetuning-day12.html" style="color:#7b61ff">工程对应 → super-individual D12 (Fine-tuning)</a></div>
+</div>
+</div>
+<!-- 4 -->
+<div class="card">
+<h2>压缩还是创造：RLVR 的能力边界之争<span class="en">Search Compression vs New Reasoning</span></h2>
+<div class="tags"><span class="tag">pass@k 分析</span><span class="tag purple">NeurIPS 2025</span><span class="tag orange">未定论</span></div>
+<div class="section">
+<div class="label">一句话类比</div>
+<p>RLVR 像给数据库<b>建索引</b>：常查的记录一下就能命中，但表里本来没有的行，索引变不出来。蒸馏更像<b>从另一个库导入新数据</b>。</p>
+</div>
+<div class="section">
+<div class="label">它解决什么问题 + 工作机制</div>
+<p>RLVR 训练后的模型 pass@1 大幅提高，但这说明了什么？Yue et al. 的 <b>Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?</b>（arXiv:2504.13837，NeurIPS 2025 Oral，获 Best Paper Runner-up）用 <a href="reliability-metrics-day62.html">Day 62</a> 的 pass@k 来测「能力边界」：k 取到很大，只要任一次做对就算会。结果在多个数学、代码、视觉推理基准和多个模型家族上一致：<b>k 小时 RL 模型领先，k 大时基座模型反超</b>。作者结合覆盖率与困惑度分析认为，RL 模型做得出的题，基座模型多采样几次也做得出；RL 的作用是<b>把输出分布推向已知能拿奖励的路径</b>，即把 pass@k 压缩成 pass@1，代价是边界反而收窄。与之对照，<b>蒸馏</b>能从更强的老师那里带来基座原本没有的推理模式。</p>
+<p style="margin-top:8px">这一结论并非定论。NVIDIA 的 <b>ProRL</b>（arXiv:2505.24864，NeurIPS 2025）认为问题出在训练不够久：通过 KL 控制、周期性重置参考策略、多样化任务做长时间 RL，在一些基座模型怎么采样都做不出的题上也取得了进展，但收益不均，部分数学任务在大 k 下仍会回落。双方的共识可以概括为：<b>探索不足时，RL 只是在基座已有的范围里挑；能否走出去取决于探索机制</b>，这也是上一张卡片里熵坍缩值得重视的原因。</p>
+<p style="margin-top:8px">另一条延伸是把 RLVR 推向<b>没有标准答案的领域</b>。<b>Rubrics as Rewards</b>（Gunjal et al.，arXiv:2507.17746，2025）为每道题写一份评分细则清单，再让模型逐条判定，把开放式回答变成「半可验证」。还有多轮 agent 任务，奖励来自环境最终状态（如仓库测试是否通过）。两个方向都在用更软的裁判换更宽的适用面，<b>RLHF 的被钻空子风险也随之部分回归</b>。</p>
+</div>
+<div class="section">
+<div class="label">代码示例</div>
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cmt"># 4 道题上每次采样的成功率：基座分散但处处非零；RL 集中但丢了尾部</span>
+base = np.array([0.30, 0.05, 0.02, 0.01])
+rl   = np.array([0.90, 0.60, 0.00, 0.00])
+
+<span class="kw">def</span> <span class="fn">pass_at_k</span>(p, k):
+    <span class="kw">return</span> (1 - (1 - p) ** k).mean()   <span class="cmt"># 每题 k 次里至少对一次，再对题平均</span>
+
+<span class="kw">for</span> k <span class="kw">in</span> (1, 8, 64, 256):
+    <span class="fn">print</span>(<span class="str">f"k={k:3d}  base={pass_at_k(base, k):.2f}  rl={pass_at_k(rl, k):.2f}"</span>)
+<span class="cmt"># k=1: 0.10 vs 0.38 | k=8: 0.38 vs 0.50 | k=64: 0.79 vs 0.50 | k=256: 0.98 vs 0.50</span></pre>
+<p style="margin-top:6px;font-size:0.88rem;color:#8b92a8">这是示意数字，不是论文结果。它展示的结构是：<b>曲线交叉的位置，就是「压缩」与「边界」此消彼长的地方</b>。</p>
+</div>
+<div class="section">
+<div class="label">常见误区 + 实践场景</div>
+<div class="tip">误区：「RL 后 pass@1 大涨，说明模型变聪明了」。pass@1 上升与能力边界收窄可以同时发生。要回答「学没学到新东西」，必须看<b>大 k 下的 pass@k</b>，或者看基座在任何采样预算下都做不出的题。</div>
+<div class="exercise" style="margin-top:8px">📌 BigCat 场景：用 AI 做投资研究或跨学科探索时，经过强化训练的模型给出「最常见的好答案」很快，但可能更少给出偏门思路。<b>需要发散时，多采样几次、换个模型，比追问同一个模型更有效</b>。</div>
+</div>
+<div class="section">
+<div class="label">Takeaway + 思考题</div>
+<div class="takeaway">💡 当前 RLVR 的主要作用更像<b>搜索压缩</b>：把基座 k 次里偶尔能对的答案，变成一次就对；能否创造新推理，取决于探索，仍在争论中。<br/>🤔 人类专家的训练也是「先广泛试错、再把成功路径固化成直觉」。这种固化是能力的增长，还是视野的收窄？<br/><a href="https://cissy0802.github.io/super-individual-weekly/eval-day6.html" style="color:#7b61ff">工程对应 → super-individual D6 (Eval 工程)</a></div>
+</div>
+</div>
+<!-- 越界 -->
+<div class="card" style="border-left-color:#a48cff">
+<h2>越界 · 跨学科的联想<span class="en">Crossovers</span></h2>
+<div class="crossx"><ul>
+<li><b>生物进化 · Fisher 的自然选择基本定理（1930）</b>：平均适应度的增长速度等于适应度的加性遗传方差，没有差异就没有选择；GRPO 的零优势组是同一回事，组内分数全一样，梯度就是零。不像在哪：进化靠突变持续注入新变异，RLVR 的「变异」只来自基座的采样分布，这恰好是「压缩还是创造」之争的核心。</li>
+<li><b>科学哲学 · 波普尔的可证伪性</b>：RLVR 只训练那些能被检查器判错的任务，相当于只在可证伪的命题上学习。不像在哪：波普尔强调通过检验只算「暂未被证伪」而非被证明，检查器给 1 分时也只说明没被测出错，测试覆盖不全的地方正是策略钻空子的地方。</li>
+<li><b>心理学 · 斯金纳的「塑造」（shaping）</b>：训练动物完成复杂动作，要奖励逐步接近目标的行为，因为完全做对的概率起初几乎为零。RLVR 同样只对基座偶尔能做对的题有效。不像在哪：驯兽师会随进展逐步提高标准，RLVR 的检查器标准固定，只能靠筛题和课程调整难度。</li>
+<li><b>农业史 · 爱尔兰马铃薯饥荒（1845 年起）</b>：大面积种植单一高产品种，晚疫病一来就没有抗性可依靠。熵坍缩也是这样，模型收敛到单一高分写法，失去了应对新题型的多样性储备。不像在哪：作物品种的遗传多样性一旦流失很难恢复，模型熵可以靠调整裁剪上界、重置参考策略重新拉起。</li>
+</ul></div>
+</div>
+<!-- 十条要点 -->
+<div class="card">
+<h2>十条要点<span class="en">Ten takeaways</span></h2>
+<ol class="takeaways">
+<li>RLHF 用学出来的奖励模型打分，策略优化越强，越容易出现 reward hacking。</li>
+<li>RLVR 对能被程序判定对错的任务直接用检查器给奖励，不再训练奖励模型。</li>
+<li>DeepSeek-R1-Zero 只用正确性与格式两条规则奖励，明确避开神经奖励模型。</li>
+<li>可验证奖励仍会被钻空子，被利用的从奖励模型变成了检查器的覆盖漏洞。</li>
+<li>GRPO 对同一题采样一组回答，用组内均值和标准差标准化奖励，省掉了 Critic。</li>
+<li>GRPO 把每个回答的优势值原样分给其中每个 token，并沿用 PPO 的裁剪与 KL 惩罚。</li>
+<li>原版 GRPO 按回答长度平均损失，会让长的错误回答每 token 受罚更轻，推动错答变长。</li>
+<li>DAPO 用 Clip-Higher 放宽裁剪上界防止熵坍缩，用 Dynamic Sampling 过滤全对或全错的零优势组。</li>
+<li>Yue et al. 发现大 k 下基座模型的 pass@k 反超 RLVR 模型，说明 RLVR 主要在压缩搜索而非拓展边界。</li>
+<li>ProRL 认为足够长且保持探索的 RL 能拓展边界；Rubrics as Rewards 则把 RLVR 推向没有标准答案的领域。</li>
+</ol>
+</div>
+<!-- 资源 -->
+<div class="card">
+<h2>深入资源</h2>
+<div class="section">
+<ul>
+<li>Lambert et al. (Allen AI), <b>Tülu 3: Pushing Frontiers in Open Language Model Post-Training</b>, arXiv:2411.15124 (2024) — RLVR 的命名与完整后训练配方</li>
+<li>DeepSeek-AI, <b>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</b>, arXiv:2501.12948 (2025)；GRPO 出处见 Shao et al., <b>DeepSeekMath</b>, arXiv:2402.03300 (2024)</li>
+<li>Yu et al. (ByteDance Seed), <b>DAPO: An Open-Source LLM Reinforcement Learning System at Scale</b>, arXiv:2503.14476 (2025)；Liu et al., <b>Understanding R1-Zero-Like Training: A Critical Perspective</b>, arXiv:2503.20783 (2025)</li>
+<li>Yue et al., <b>Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?</b>, arXiv:2504.13837 (NeurIPS 2025)；对照阅读 Liu et al. (NVIDIA), <b>ProRL</b>, arXiv:2505.24864 (2025)</li>
+<li>Gunjal et al., <b>Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains</b>, arXiv:2507.17746 (2025)</li>
+</ul>
+</div>
+</div>
+<!-- 思考 -->
+<div class="card think" style="border-left-color:#7ed6a0">
+<h2>深入思考</h2>
+<details><summary>RLVR 的硬裁判和 Day 60 的事故是什么关系？</summary><div><a href="formal-proof-day61.html">Day 61</a> 和 <a href="incident-postmortem-day60.html">Day 60</a> 成对出现：有硬裁判的地方，模型能跑完五年的活；没有硬裁判的地方，有偏推理把模型和监控一起说服。RLVR 把这个对比搬进了训练：模型在可验证任务上被硬裁判塑造，但部署时大量任务没有裁判。训练出的「坚持推进直到测试变绿」的倾向，在没有测试的真实环境里可能变成鲁莽。可验证的训练环境越多，这种迁移问题越值得研究。</div></details>
+<details><summary>零优势组被过滤掉，模型还会在这些题上退步吗？</summary><div>会有这种风险。Dynamic Sampling 过滤全对的组，意味着模型不再在已经掌握的题上收到任何信号；如果后续更新改变了相关能力，这些题可能悄悄退化，这和 <a href="continual-learning-day52.html">Day 52</a> 的灾难性遗忘是同一结构。KL 惩罚把策略拴在参考模型附近，部分起到了保护作用。全错的组则相反：过滤它们等于承认「现在还学不会」，只能等能力提高后再回来。</div></details>
+<details><summary>如果 RLVR 只是压缩搜索，为什么不直接在推理时多采样？</summary><div>多采样要配一个能挑出正确答案的裁判，部署时往往没有；而且每次都采样几十次，成本会线性放大。RLVR 把「多次采样加验证」的成本一次性付在训练阶段，换来部署时一次做对，有点像把运行时计算预先编译掉。所以即便它不拓展边界，也有很大实用价值；只是不该把 pass@1 的提升解读成能力边界的扩大。</div></details>
+<details><summary>Rubric 奖励会不会把 RLVR 拉回 RLHF 的老问题？</summary><div>部分会。评分细则由人或模型写，逐条判定由 LLM 完成，裁判重新变得可被说服，<a href="llm-as-judge-day54.html">Day 54</a> 讲过的位置偏差、冗长偏好都可能回来。但细则把一个笼统的「好不好」拆成许多更窄、更接近可检查的小问题，钻空子的空间比单一偏好分数小。可以把它看成一条连续谱：从证明器、单元测试，到细则清单，再到整体偏好，裁判越软，适用面越宽，被利用的风险越高。</div></details>
+</div>
+<footer>BigCat · AI &amp; ML · 2026 · Day 63</footer>
+</div>
+<script src="https://hub.cissychen.com/comments.js" defer></script>
+<script src="https://hub.cissychen.com/search.js" defer></script>
+<script src="https://hub.cissychen.com/index-button.js" defer></script>
+<script src="https://hub.cissychen.com/i18n-tts.js" defer></script>
+</body>
+</html>
